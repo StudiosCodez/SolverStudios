@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Study Time Spinner</title>
+    <link rel="icon" type="image/png" href="Favicon.png">
+
+    <style>
+        #wheel {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 4px solid black;
+            margin: auto;
+
+            background: conic-gradient(
+                #ff7676 0deg 72deg,
+                #ff9f43 72deg 144deg,
+                #ffd166 144deg 216deg,
+                #06d6a0 216deg 288deg,
+                #6c9eff 288deg 360deg
+            );
+
+            position: relative;
+            transition: transform 4s ease-out;
+        }
+
+        .number {
+            position: absolute;
+            font-size: 22px;
+            font-weight: bold;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+   
+</head>
+
+<body style="text-align:center;">
+    
+
+    <h2>Study Time Spinner</h2>
+
+    <div style="position:relative; width:300px; margin:auto;">
+        <div style="position:absolute; top:-15px; left:135px; z-index:2; font-size:30px;">
+            ▼
+        </div>
+
+        <div id="wheel">
+
+            <div class="number" style="left:209px; top:69px;">150</div>
+            <div class="number" style="left:245px; top:181px;">120</div>
+            <div class="number" style="left:150px; top:250px;">90</div>
+            <div class="number" style="left:55px; top:181px;">60</div>
+            <div class="number" style="left:91px; top:69px;">45</div>
+
+        </div>
+    </div>
+
+    <p id="result">Spin the wheel!</p>
+    <h1 id="timer">00:00</h1>
+
+   <button id="spinButton" onclick="spin()" style="padding:15px; border-radius:15px; font-size:15px; margin-top:20px;">
+    SPIN!
+</button>
+  
+<script>
+    let locked = false;
+
+    function spin() {
+        if (locked) return;
+
+        locked = true;
+
+        let times = [150, 120, 90, 60, 45];
+        let choice = Math.floor(Math.random() * 5);
+
+        let wheel = document.getElementById("wheel");
+
+        let center = choice * 72 + 36;
+        let rotation = 1800 + (360 - center);
+
+        wheel.style.transform = "rotate(" + rotation + "deg)";
+
+        document.getElementById("spinButton").disabled = true;
+
+        setTimeout(function() {
+    document.getElementById("result").textContent =
+        times[choice] + " minutes!";
+
+    window.location.href = "StudyTimer.html?minutes=" + times[choice];
+
+}, 4000);
+    }
+</script>
+</body>
+</html>

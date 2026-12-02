@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+   
+    <title>Study Timer</title>
+    <link rel="icon" type="image/png" href="Favicon.png">
+</head>
+
+<body style="text-align:center;">
+    
+
+    <h1>Study Timer</h1>
+
+    <h2 id="timer">Loading time...</h2>
+    <p id="status">Stay focused!</p>
+    <button id="pauseButton" onclick="togglePause()" style="padding:12px 30px; font-size:18px; border-radius:18px; margin-top:18px;">
+    Pause
+</button>
+<div style="width:80%; height:25px; background:#ddd; margin:30px auto; border-radius:15px; overflow:hidden;">
+    <div id="progress" style="width:100%; height:100%; background:#4CAF50; border-radius:15px; transition:width 1s linear;"></div>
+</div>
+    <script>
+   let params = new URLSearchParams(window.location.search);
+let minutes = Number(params.get("minutes"));
+
+let seconds = minutes * 60;
+let totalSeconds = seconds;
+let finished = false;
+
+function updateTimer() {
+    if (finished) return;
+
+let hrs = Math.floor(seconds / 3600);
+let mins = Math.floor((seconds % 3600) / 60);
+let secs = seconds % 60;
+
+    document.getElementById("timer").textContent =
+    (hrs < 10 ? "0" : "") + hrs + ":" +
+    (mins < 10 ? "0" : "") + mins + ":" +
+    (secs < 10 ? "0" : "") + secs;
+        document.title =
+    (hrs < 10 ? "0" : "") + hrs + ":" +
+    (mins < 10 ? "0" : "") + mins + ":" +
+    (secs < 10 ? "0" : "") + secs + " | Study Timer";
+
+    let progressPercent = (seconds / totalSeconds) * 100;
+    if (progressPercent <= 10) {
+    document.getElementById("status").textContent = "Almost done!";
+} else if (progressPercent <= 50) {
+    document.getElementById("status").textContent = "You're halfway there!";
+} else {
+    document.getElementById("status").textContent = "Stay focused!";
+}
+
+    document.getElementById("progress").style.width =
+        progressPercent + "%";
+
+    if (seconds > 0) {
+        seconds--;
+    } else {
+        finished = true;
+        clearInterval(timerInterval);
+        ringBell();
+    }
+}   
+let audioContext;
+
+function ringBell() {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    let startTime = audioContext.currentTime;
+
+    for (let i = 0; i < 60; i += 1.5) {
+        let oscillator = audioContext.createOscillator();
+        let gain = audioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = 880;
+
+        gain.gain.setValueAtTime(0, startTime + i);
+        gain.gain.setValueAtTime(0.3, startTime + i + 0.05);
+        gain.gain.setValueAtTime(0.3, startTime + i + 0.8);
+        gain.gain.setValueAtTime(0, startTime + i + 1);
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start(startTime + i);
+        oscillator.stop(startTime + i + 1);
+    }
+
+    alert("Study session complete!");
+
+audioContext.close();
+
+alert("Come Back Again Soon!");
+
+window.location.href = "SolverStudios2.html";
+}
+
+updateTimer();
+let timerInterval = setInterval(updateTimer, 1000);
+let paused = false;
+
+function togglePause() {
+    if (paused === false) {
+        clearInterval(timerInterval);
+        paused = true;
+        document.getElementById("pauseButton").textContent = "Resume";
+        document.getElementById("status").textContent = "Paused";
+    } else {
+        timerInterval = setInterval(updateTimer, 1000);
+        paused = false;
+        document.getElementById("pauseButton").textContent = "Pause";
+        document.getElementById("status").textContent = "Stay focused!";
+    }
+}
+</script>   
+</body>
+</html>
